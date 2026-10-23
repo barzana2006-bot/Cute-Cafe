@@ -65,6 +65,8 @@
 
     <a href="#" onclick="showSection('contactSection')">Contact</a>
 
+    <a href="#" onclick="openCart(); return false;">🛒 Cart (<span id="cartCount">0</span>)</a>
+
   </nav>
 
   <!-- Home -->
@@ -91,96 +93,9 @@
   <!-- Menu -->
   <section id="menuSection">
 
-    <div class="menu">
+    <div class="tabs" id="menuTabs"></div>
 
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=500">
-        <h3>Coffee</h3>
-        <p>₹120</p>
-        <button onclick="addToCart('Coffee',120)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=500">
-        <h3>Burger</h3>
-        <p>₹150</p>
-        <button onclick="addToCart('Burger',150)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500">
-        <h3>Cake</h3>
-        <p>₹200</p>
-        <button onclick="addToCart('Cake',200)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1529042410759-befb1204b468?w=500">
-        <h3>Pizza</h3>
-        <p>₹250</p>
-        <button onclick="addToCart('Pizza',250)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500">
-        <h3>Pasta</h3>
-        <p>₹180</p>
-        <button onclick="addToCart('Pasta',180)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=500">
-        <h3>French Fries</h3>
-        <p>₹90</p>
-        <button onclick="addToCart('French Fries',90)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500">
-        <h3>Sandwich</h3>
-        <p>₹110</p>
-        <button onclick="addToCart('Sandwich',110)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500">
-        <h3>Ice Cream</h3>
-        <p>₹130</p>
-        <button onclick="addToCart('Ice Cream',130)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=500">
-        <h3>Noodles</h3>
-        <p>₹170</p>
-        <button onclick="addToCart('Noodles',170)">Add Order</button>
-      </div>
-
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500">
-        <h3>Milkshake</h3>
-        <p>₹140</p>
-        <button onclick="addToCart('Milkshake',140)">Add Order</button>
-      </div>
-
-    </div>
-
-    <!-- Cart -->
-    <div id="cart">
-
-      <h2>🛒 Your Orders</h2>
-
-      <ul id="cartItems"></ul>
-
-      <h3 id="total">Total : ₹0</h3>
-
-      <button onclick="placeOrder()">
-        Place Order
-      </button>
-
-      <h2 id="success"></h2>
-
-    </div>
+    <div class="menu" id="menuGrid"></div>
 
   </section>
 
@@ -199,6 +114,51 @@
   </section>
 
 </div>
+
+<!-- Cart drawer -->
+<div class="overlay" id="overlay" hidden onclick="closeAll()"></div>
+<aside class="drawer" id="cartDrawer">
+  <div class="panel-head"><h2>🛒 Your Cart</h2><button class="x" onclick="closeAll()" aria-label="Close">✕</button></div>
+  <ul id="cartItems"></ul>
+  <div class="drawer-foot">
+    <div id="drawerSummary"></div>
+    <button class="wide" onclick="openCheckout()">Proceed to checkout</button>
+  </div>
+</aside>
+
+<!-- Checkout -->
+<div class="modal" id="checkoutModal" hidden>
+  <form class="sheet" id="checkoutForm" onsubmit="placeOrder(event)" novalidate>
+    <div class="panel-head"><h2>Checkout</h2><button type="button" class="x" onclick="closeAll()" aria-label="Close">✕</button></div>
+
+    <h3>Delivery details</h3>
+    <input name="phone" type="tel" maxlength="10" placeholder="Mobile number" autocomplete="tel">
+    <textarea name="address" rows="3" placeholder="Delivery address (door no, street, area, pincode)"></textarea>
+
+    <h3>Payment method</h3>
+    <label class="pay"><input type="radio" name="pay" value="cod" checked onchange="selectPay()"> Cash on Delivery</label>
+    <label class="pay"><input type="radio" name="pay" value="upi" onchange="selectPay()"> UPI</label>
+    <label class="pay"><input type="radio" name="pay" value="card" onchange="selectPay()"> Credit / Debit Card</label>
+    <div id="upiPane" hidden><input name="upi" placeholder="yourname@upi"></div>
+    <div id="cardPane" hidden>
+      <input name="cardNo" inputmode="numeric" maxlength="19" placeholder="Card number" autocomplete="cc-number">
+      <div class="row"><input name="exp" maxlength="5" placeholder="MM/YY" autocomplete="cc-exp"><input name="cvv" type="password" maxlength="3" placeholder="CVV" autocomplete="cc-csc"></div>
+    </div>
+
+    <h3>Order summary</h3>
+    <div id="checkoutSummary"></div>
+    <p class="err" id="checkoutError" role="alert"></p>
+    <button class="wide" id="payBtn">Place order</button>
+    <p class="note">Demo payment. Card and UPI details are never stored or sent anywhere.</p>
+  </form>
+</div>
+
+<!-- Order confirmation -->
+<div class="modal" id="successModal" hidden>
+  <div class="sheet center" id="successBody"></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="script.js"></script>
 
